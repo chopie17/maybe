@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Dashboard Stok Akun</title>
+  <style>
+    :root {
+      --bg: #f0f6ff;
+      --card: #ffffff;
+      --primary: #0ea5e9;
+      --primary-dark: #0284c7;
+      --primary-soft: #e0f2fe;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --valid: #10b981;
+      --invalid: #ef4444;
+      --secure: #3b82f6;
+      --cross: #f59e0b;
+      --pending: #64748b;
+      --radius: 16px;
+      --shadow: 0 4px 16px rgba(14, 165, 233, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 90px;
+      line-height: 1.4;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      background: var(--card);
+      padding: 12px 14px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+    .header-left { display: flex; align-items: center; gap: 10px; }
+    .logo-badge {
+      width: 38px; height: 38px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 16px;
+    }
+    .header h1 { font-size: 16px; font-weight: 700; }
+    .header p { font-size: 11px; color: var(--muted); }
+    .header-actions { display: flex; gap: 6px; }
+
+    /* Buttons */
+    .btn {
+      border: none; border-radius: 10px; padding: 8px 12px;
+      font-size: 12px; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      transition: transform 0.1s, opacity 0.2s;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: #fff; }
+    .btn-soft { background: var(--primary-soft); color: var(--primary-dark); }
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: #fee2e2; color: #b91c1c; }
+
+    /* Upload Box */
+    .panel {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+    .upload-row {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    }
+    .upload-label {
+      flex: 1; min-width: 140px;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      border: 1.5px dashed var(--primary);
+      border-radius: 12px;
+      padding: 10px 12px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .upload-label input { display: none; }
+
+    /* Summary Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .stat-card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      cursor: pointer;
+      transition: 0.15s;
+      box-shadow: var(--shadow);
+    }
+    .stat-card.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+    .stat-label { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .stat-val { font-size: 20px; font-weight: 800; margin-top: 2px; }
+
+    /* Search & Region Filter */
+    .search-input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      font-size: 13px;
+      background: #f8fafc;
+      outline: none;
+      margin-bottom: 10px;
+    }
+    .search-input:focus { border-color: var(--primary); background: #fff; }
+
+    .section-title {
+      font-size: 11px; font-weight: 700; color: var(--muted);
+      text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px;
+    }
+    .chip-scroll {
+      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .chip-scroll::-webkit-scrollbar { display: none; }
+    .chip {
+      white-space: nowrap; padding: 6px 11px; border-radius: 999px;
+      font-size: 12px; font-weight: 600; border: 1px solid var(--border);
+      background: #fff; color: var(--text); cursor: pointer;
+    }
+    .chip.active {
+      background: var(--primary); color: #fff; border-color: var(--primary);
+    }
+
+    /* Info bar */
+    .info-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 12px; color: var(--muted); margin: 10px 2px;
+    }
+    .progress-text { font-size: 11px; color: var(--primary-dark); font-weight: 600; }
+
+    /* Account Card */
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 12px;
+      margin-bottom: 10px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      position: relative;
+    }
+    .card-top {
+      display: flex; align-items: center; gap: 10px; margin-bottom: 10px;
+    }
+    .line-badge {
+      position: absolute; top: 10px; left: 10px;
+      background: #0f172a; color: #fff;
+      font-size: 10px; font-weight: 700;
+      padding: 2px 6px; border-radius: 6px;
+      z-index: 2;
+    }
+    .avatar-wrap {
+      width: 52px; height: 52px; border-radius: 14px;
+      overflow: hidden; flex-shrink: 0;
+      background: var(--primary-soft);
+      display: grid; place-items: center;
+      font-weight: 800; color: var(--primary-dark); font-size: 18px;
+      border: 1px solid var(--border);
+      margin-top: 10px;
+    }
+    .avatar-wrap img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+    }
+    .avatar-loading {
+      animation: pulse 1.2s infinite ease-in-out;
+      background: linear-gradient(90deg, #e0f2fe 25%, #f0f9ff 50%, #e0f2fe 75%);
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .acc-meta { flex: 1; min-width: 0; margin-top: 8px; }
+    .acc-name-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .acc-display {
+      font-size: 14px; font-weight: 800;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 180px;
+    }
+    .acc-usn { font-size: 12px; color: var(--muted); word-break: break-all; }
+    .acc-id { font-size: 11px; color: var(--muted); margin-top: 1px; }
+    .profile-link {
+      font-size: 11px; font-weight: 600; color: var(--primary-dark);
+      text-decoration: none; background: var(--primary-soft);
+      padding: 2px 7px; border-radius: 6px; display: inline-block; margin-top: 3px;
+    }
+
+    .status-pill {
+      font-size: 10px; font-weight: 700; padding: 2px 7px;
+      border-radius: 999px; text-transform: uppercase;
+    }
+    .pill-PENDING { background: #f1f5f9; color: var(--pending); }
+    .pill-VALID { background: #d1fae5; color: #047857; }
+    .pill-INVALID { background: #fee2e2; color: #b91c1c; }
+    .pill-SECURE { background: #dbeafe; color: #1d4ed8; }
+    .pill-CROSS { background: #fef3c7; color: #b45309; }
+
+    .ip-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      background: #f8fafc; border: 1px solid var(--border);
+      border-radius: 10px; padding: 6px 10px; margin-bottom: 10px;
+      font-size: 12px; gap: 6px; flex-wrap: wrap;
+    }
+    .ip-country { font-weight: 600; }
+    .ip-addr {
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 11px; background: var(--primary-soft);
+      color: var(--primary-dark); padding: 2px 7px; border-radius: 6px;
+    }
+
+    .copy-row {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px;
+    }
+    .copy-row .btn { padding: 9px; font-size: 12px; }
+
+    .status-row {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px;
+    }
+    .st-btn {
+      border: 1px solid var(--border); background: #fff;
+      border-radius: 8px; padding: 6px 2px;
+      font-size: 10px; font-weight: 700; cursor: pointer;
+      color: var(--muted); text-align: center;
+    }
+    .st-btn.active-VALID { background: var(--valid); color: #fff; border-color: var(--valid); }
+    .st-btn.active-INVALID { background: var(--invalid); color: #fff; border-color: var(--invalid); }
+    .st-btn.active-SECURE { background: var(--secure); color: #fff; border-color: var(--secure); }
+    .st-btn.active-CROSS { background: var(--cross); color: #fff; border-color: var(--cross); }
+    .st-btn.active-PENDING { background: #334155; color: #fff; border-color: #334155; }
+
+    .empty {
+      text-align: center; padding: 36px 16px; color: var(--muted);
+      background: var(--card); border-radius: var(--radius);
+      border: 1px dashed var(--border); font-size: 13px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(80px);
+      background: #0f172a; color: #fff; padding: 10px 18px;
+      border-radius: 999px; font-size: 13px; font-weight: 600;
+      opacity: 0; transition: 0.25s ease; z-index: 999; pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Modal */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45);
+      display: none; align-items: center; justify-content: center;
+      padding: 16px; z-index: 1000;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: #fff; width: 100%; max-width: 380px;
+      border-radius: 18px; padding: 18px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+    }
+    .modal h2 { font-size: 16px; margin-bottom: 6px; }
+    .modal p { font-size: 12px; color: var(--muted); margin-bottom: 12px; }
+    .export-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <div class="header">
+      <div class="header-left">
+        <div class="logo-badge">SP</div>
+        <div>
+          <h1>Dashboard Stok Akun</h1>
+          <p>Parser usn:pw:ip • Profil Publik Roblox</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-soft" id="btnExportModal">Export</button>
+        <button class="btn btn-danger" id="btnReset">Reset</button>
+      </div>
+    </div>
+
+    <!-- Upload Panel -->
+    <div class="panel">
+      <div class="upload-row">
+        <label class="upload-label">
+          Upload File (.txt / .csv)
+          <input type="file" id="fileInput" accept=".txt,.csv" />
+        </label>
+        <button class="btn btn-primary" id="btnDemo">Muat Contoh</button>
+      </div>
+    </div>
+
+    <!-- Summary Stats -->
+    <div class="stats-grid" id="statsGrid"></div>
+
+    <!-- Filter & Search -->
+    <div class="panel">
+      <input type="text" class="search-input" id="searchInput" placeholder="Cari username, IP, atau nomor baris (misal: #2)..." />
+      <div class="section-title">Filter Region / Negara</div>
+      <div class="chip-scroll" id="regionChips"></div>
+    </div>
+
+    <div class="info-bar">
+      <span id="resultCount">Menampilkan 0 akun</span>
+      <span class="progress-text" id="progressText"></span>
+    </div>
+
+    <!-- Cards Container -->
+    <div id="listContainer"></div>
+  </div>
+
+  <!-- Export Modal -->
+  <div class="modal-bg" id="exportModal">
+    <div class="modal">
+      <h2>Export Data (.txt)</h2>
+      <p>Pilih kategori status yang ingin diunduh. Format tetap <code>usn:pw:ip</code>.</p>
+      <div class="export-list" id="exportOptions"></div>
+      <button class="btn btn-outline" style="width:100%" id="btnCloseModal">Tutup</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Tersalin!</div>
+
+  <script>
+    const STORAGE_KEY = 'stok_panel_items_v3';
+    const GEO_CACHE_KEY = 'stok_panel_geo_cache_v1';
+    const RBX_CACHE_KEY = 'stok_panel_rbx_cache_v1';
+
+    const STATUSES = ['ALL', 'PENDING', 'VALID', 'INVALID', 'SECURE', 'CROSS'];
+    const STATUS_LABELS = {
+      ALL: 'Semua',
+      PENDING: 'Belum dipisah',
+      VALID: 'VALID',
+      INVALID: 'INVALID',
+      SECURE: 'SECURE',
+      CROSS: 'CROSS'
+    };
+
+    let items = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    let geoCache = JSON.parse(localStorage.getItem(GEO_CACHE_KEY) || '{}');
+    let rbxCache = JSON.parse(localStorage.getItem(RBX_CACHE_KEY) || '{}');
+
+    let filterStatus = 'ALL';
+    let filterRegion = 'ALL';
+    let searchQuery = '';
+
+    const elList = document.getElementById('listContainer');
+    const elStats = document.getElementById('statsGrid');
+    const elRegions = document.getElementById('regionChips');
+    const elCount = document.getElementById('resultCount');
+    const elProgress = document.getElementById('progressText');
+    const elToast = document.getElementById('toast');
+
+    function showToast(msg) {
+      elToast.textContent = msg;
+      elToast.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => elToast.classList.remove('show'), 1800);
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    }
+    function saveGeoCache() {
+      localStorage.setItem(GEO_CACHE_KEY, JSON.stringify(geoCache));
+    }
+    function saveRbxCache() {
+      localStorage.setItem(RBX_CACHE_KEY, JSON.stringify(rbxCache));
+    }
+
+    // Parser aman: potong ":" pertama untuk usn, ":" terakhir untuk ip
+    function parseLine(rawLine, lineNumber) {
+      const line = rawLine.trim();
+      if (!line) return null;
+
+      const firstColon = line.indexOf(':');
+      const lastColon = line.lastIndexOf(':');
+
+      let usn = '', pw = '', ip = '';
+      if (firstColon === -1) {
+        usn = line;
+      } else if (firstColon === lastColon) {
+        usn = line.slice(0, firstColon);
+        pw = line.slice(firstColon + 1);
+      } else {
+        usn = line.slice(0, firstColon);
+        pw = line.slice(firstColon + 1, lastColon);
+        ip = line.slice(lastColon + 1).trim();
+      }
+
+      return {
+        uid: `${lineNumber}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        lineNumber,
+        usn: usn.trim(),
+        pw,
+        ip,
+        status: 'PENDING'
+      };
+    }
+
+    // Copy langsung dari memori JS (aman untuk simbol, spasi, kutip)
+    async function copyText(text, label) {
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          throw new Error('fallback');
+        }
+        showToast(`${label} tersalin!`);
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(`${label} tersalin!`);
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // Lookup IP (ipwho.is + cache)
+    async function lookupGeoForItems() {
+      const uniqueIps = [...new Set(items.map(i => i.ip).filter(ip => ip && !geoCache[ip]))];
+      if (!uniqueIps.length) return;
+
+      let done = 0;
+      for (const ip of uniqueIps) {
+        elProgress.textContent = `Cek IP ${++done}/${uniqueIps.length}...`;
+        try {
+          const res = await fetch(`https://ipwho.is/${encodeURIComponent(ip)}`);
+          const data = await res.json();
+          if (data && data.success) {
+            geoCache[ip] = {
+              country: data.country || 'Unknown',
+              code: data.country_code || '',
+              flag: data.flag?.emoji || '🌍'
+            };
+          } else {
+            geoCache[ip] = { country: 'Unknown', code: '', flag: '🌍' };
+          }
+          saveGeoCache();
+        } catch {
+          geoCache[ip] = { country: 'Gagal Cek', code: '', flag: '⚠️' };
+        }
+        render();
+      }
+      elProgress.textContent = '';
+    }
+
+    // Lookup Profil Publik Roblox OTOMATIS via RoProxy (hanya username, tanpa password)
+    async function lookupRobloxProfiles() {
+      const needLookup = [...new Set(
+        items
+          .map(i => i.usn)
+          .filter(u => u && !rbxCache[u.toLowerCase()])
+      )];
+      if (!needLookup.length) return;
+
+      const batchSize = 20;
+      for (let i = 0; i < needLookup.length; i += batchSize) {
+        const batch = needLookup.slice(i, i + batchSize);
+        elProgress.textContent = `Memuat profil Roblox ${Math.min(i + batchSize, needLookup.length)}/${needLookup.length}...`;
+        try {
+          const userRes = await fetch('https://users.roproxy.com/v1/usernames/users', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ usernames: batch, excludeBannedUsers: false })
+          });
+          if (!userRes.ok) throw new Error('user api error');
+          const userJson = await userRes.json();
+          const found = userJson.data || [];
+
+          const idMap = {};
+          for (const u of found) {
+            idMap[u.id] = u;
+            const key = (u.requestedUsername || u.name).toLowerCase();
+            rbxCache[key] = {
+              id: u.id,
+              name: u.name,
+              displayName: u.displayName,
+              avatarUrl: null,
+              notFound: false
+            };
+          }
+
+          // Tandai yang tidak ditemukan
+          for (const name of batch) {
+            const key = name.toLowerCase();
+            if (!rbxCache[key]) {
+              rbxCache[key] = { notFound: true };
+            }
+          }
+
+          const ids = Object.keys(idMap);
+          if (ids.length) {
+            const thumbRes = await fetch(
+              `https://thumbnails.roproxy.com/v1/users/avatar-headshot?userIds=${ids.join(',')}&size=150x150&format=Png&isCircular=true`
+            );
+            if (thumbRes.ok) {
+              const thumbJson = await thumbRes.json();
+              for (const t of (thumbJson.data || [])) {
+                const u = idMap[t.targetId];
+                if (u) {
+                  const key = (u.requestedUsername || u.name).toLowerCase();
+                  if (rbxCache[key] && t.imageUrl) {
+                    rbxCache[key].avatarUrl = t.imageUrl;
+                  }
+                }
+              }
+            }
+          }
+          saveRbxCache();
+          render();
+        } catch {
+          // Biarkan fallback inisial jika proxy dibatasi / offline
+        }
+      }
+      elProgress.textContent = '';
+    }
+
+    function getItemRegion(item) {
+      if (!item.ip) return 'No IP';
+      return geoCache[item.ip]?.country || 'Memuat...';
+    }
+
+    function renderStats() {
+      const counts = { ALL: items.length, PENDING: 0, VALID: 0, INVALID: 0, SECURE: 0, CROSS: 0 };
+      for (const it of items) {
+        counts[it.status] = (counts[it.status] || 0) + 1;
+      }
+
+      elStats.innerHTML = STATUSES.map(st => `
+        <div class="stat-card ${filterStatus === st ? 'active' : ''}" data-status="${st}">
+          <div class="stat-label">${STATUS_LABELS[st]}</div>
+          <div class="stat-val">${counts[st] || 0}</div>
+        </div>
+      `).join('');
+
+      elStats.querySelectorAll('.stat-card').forEach(card => {
+        card.addEventListener('click', () => {
+          filterStatus = card.dataset.status;
+          render();
+        });
+      });
+    }
+
+    function renderRegions() {
+ 
